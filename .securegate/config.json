@@ -1,0 +1,34 @@
+{
+  "repository": "Charan0120/secure-devsecops-pipeline-2",
+  "branch": "main",
+  "language": "python",
+  "runtime": "3.11",
+  "working_directory": ".",
+  "install": "python -m pip install -r app/requirements.txt -r requirements-dev.txt",
+  "build": "",
+  "test": "python -m pytest tests -q",
+  "integration_test": "",
+  "scanners": [
+    "semgrep",
+    "trivy",
+    "checkov"
+  ],
+  "push": true,
+  "deployment": "simulate",
+  "policy": {
+    "required_scanners": [
+      "semgrep",
+      "trivy",
+      "checkov"
+    ],
+    "block_severities": [
+      "CRITICAL",
+      "HIGH",
+      "UNKNOWN"
+    ],
+    "allow_not_applicable": [
+      "checkov"
+    ],
+    "block_new": false
+  }
+}
