@@ -2,6 +2,7 @@ from pathlib import Path
 from flask import Flask, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 from app.rag import answer
+from app.qwen import enabled as qwen_enabled, generate as qwen_generate, QwenUnavailable
 
 FRONTEND = Path(__file__).resolve().parents[1] / 'ecommerce' / 'dist'
 app = Flask(__name__, static_folder=None)
@@ -23,7 +24,7 @@ def http_error(error):
 
 @app.get('/health')
 def health():
-    return jsonify(status='healthy', mode='local-extractive-retrieval')
+    return jsonify(status='healthy', mode='qwen-rag' if qwen_enabled() else 'local-extractive-retrieval')
 
 @app.post('/api/chat')
 def chat():
@@ -35,7 +36,13 @@ def chat():
     prompt = data['prompt'].strip()
     if not prompt or len(prompt) > 2000:
         return jsonify(ok=False, error='Prompt must contain 1–2000 characters'), 400
-    return jsonify(ok=True, isPredefined=False, **answer(prompt))
+    result = answer(prompt)
+    if qwen_enabled() and result['status'] == 'answered':
+        try:
+            result['answer'] = qwen_generate(prompt, result['answer'])
+        except QwenUnavailable:
+            return jsonify(ok=False, error='Qwen service unavailable'), 503
+    return jsonify(ok=True, isPredefined=False, **result)
 
 @app.get('/')
 def home():

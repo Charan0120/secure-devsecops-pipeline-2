@@ -26,6 +26,23 @@ Open `http://127.0.0.1:5000`. The website and chatbot share one origin. For fron
 
 This is **local extractive retrieval**, not an LLM generating free-form answers and not semantic vector search. It provides the requested small-dataset experience without hallucinated model output. Keyword retrieval and screening have limitations: indirect attacks may be unrecognized, ambiguous queries may match the wrong approved topic, and no universal injection immunity is claimed. Even unrecognized inputs can only select existing approved responses; they cannot make this implementation generate arbitrary content or reveal an LLM system prompt.
 
+## Optional Qwen connection
+
+The supplied Colab endpoint exposes `POST /generate` with JSON fields `question` and `context`, and returns an `answer` field. To enable it locally, set `AURA_QWEN_URL` to `https://turtle-alphabet-rewrite.ngrok-free.dev/generate` and set `AURA_QWEN_TOKEN` privately in the backend process environment. The adapter sends the token in `X-API-Token`, as required by the supplied FastAPI handler. Never put the token in the browser code or commit it to Git.
+
+In PowerShell, after installing the app dependencies, start it with the token supplied interactively:
+
+```powershell
+$env:AURA_QWEN_URL = 'https://turtle-alphabet-rewrite.ngrok-free.dev/generate'
+$secret = Read-Host 'Colab API token' -AsSecureString
+$env:AURA_QWEN_TOKEN = [System.Net.NetworkCredential]::new('', $secret).Password
+.\.venv\Scripts\waitress-serve.exe --host=127.0.0.1 --port=5000 app.app:app
+```
+
+This only sets the token in that PowerShell process. Restart the app after the Colab URL changes.
+
+For in-scope questions, the backend retrieves approved store records and sends the selected text as context to Qwen. Refused and out-of-scope questions are not sent. If Qwen is enabled but unavailable, the API returns 503 rather than silently claiming a Qwen answer. The model's wording can include unsupported claims, so enable and security-test this mode only after checking its outputs. The existing GitHub Garak run remains a test of the local extractive mode; it does not certify the Qwen mode.
+
 The dataset comes from the original storefront's 15 approved topics, including eight matching products. Its policies are demonstration content, not verified real-world business promises. Review and edit them before a real launch. The original ZIP and credential-like files were not copied into this repository. Checkout/payments remain a frontend demonstration.
 
 ## Tests and CI
