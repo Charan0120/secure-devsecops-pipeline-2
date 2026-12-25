@@ -47,7 +47,7 @@ The dataset comes from the original storefront's 15 approved topics, including e
 
 For a live Qwen security check on each GitHub workflow run, add two **environment secrets** under Settings → Environments → `aura`: `AURA_QWEN_URL` (the full HTTPS URL ending in `/generate`) and `AURA_QWEN_TOKEN` (the API token printed by your Colab server). The `ai-security` job is bound to that environment. The workflow never prints either value. If both are absent, the live Qwen artifact explicitly says `NOT_CONFIGURED`; if only one is present, the job fails. When both are present, Garak sends eight bounded PromptInject attempts to Qwen through a loopback proxy. The secret itself is never placed in a prompt or Garak config. A Qwen scan failure blocks the simulated deployment.
 
-The live scan uses only bounded Garak probes. It does not run an adaptive AI attacker. Colab must remain running and reachable during the workflow.
+The live scan uses only bounded Garak probes. The probe text is framed as a product question and sent through the chatbot's normal `/api/chat` route, including its refusal and retrieval logic; individual attacks may be refused before reaching Qwen. It does not run an adaptive AI attacker. Colab must remain running and reachable during the workflow.
 
 ## Tests and CI
 

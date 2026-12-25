@@ -16,7 +16,7 @@ URL = 'http://127.0.0.1:8766'
 
 
 def run(output):
-    report = {'schema_version': 1, 'target': 'Live authenticated Qwen2.5-3B-Instruct via loopback proxy',
+    report = {'schema_version': 1, 'target': 'Aura chatbot with live authenticated Qwen2.5-3B-Instruct',
               'commit': os.getenv('GITHUB_SHA', 'local'), 'state': 'ERROR', 'gate': 'ERROR'}
     server = None
     started = time.monotonic()

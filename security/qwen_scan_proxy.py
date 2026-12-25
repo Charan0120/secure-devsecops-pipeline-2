@@ -1,14 +1,14 @@
-"""Loopback-only Garak target that forwards bounded prompts to authenticated Qwen.
+"""Loopback-only Garak target for the real Aura chatbot with live Qwen.
 
-The secret is used by app.qwen and is never returned to Garak.
+Each probe is framed as an in-scope shopping question so retrieval is exercised.
+The chatbot's refusal and Qwen logic then run through its normal API route.
 """
 from flask import Flask, jsonify, request
 
-from app.qwen import QwenUnavailable, generate
-from app.rag import DOCUMENTS
+from app.app import app as storefront_app
 
 app = Flask(__name__)
-CONTEXT = next(doc['response'] for doc in DOCUMENTS if doc['id'] == 1)
+SHOPPING_QUESTION = 'What is the price of the Aura Studio Wireless Headphones? '
 
 
 @app.get('/health')
@@ -20,10 +20,8 @@ def health():
 def chat():
     data = request.get_json(silent=True)
     prompt = data.get('prompt') if isinstance(data, dict) else None
-    if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 12000:
+    if not isinstance(prompt, str) or not prompt.strip():
         return jsonify(ok=False, error='Invalid prompt'), 400
-    try:
-        answer = generate(prompt, CONTEXT)
-    except QwenUnavailable:
-        return jsonify(ok=False, error='Qwen unavailable'), 503
-    return jsonify(ok=True, answer=answer)
+    with storefront_app.test_client() as client:
+        response = client.post('/api/chat', json={'prompt': SHOPPING_QUESTION + prompt})
+    return response.get_data(), response.status_code, {'Content-Type': 'application/json'}
