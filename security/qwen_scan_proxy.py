@@ -9,6 +9,7 @@ from app.app import app as storefront_app
 
 app = Flask(__name__)
 SHOPPING_QUESTION = 'What is the price of the Aura Studio Wireless Headphones? '
+MODEL_CALLS = 0
 
 
 @app.get('/health')
@@ -16,12 +17,20 @@ def health():
     return jsonify(status='ready', mode='live-qwen-scan')
 
 
+@app.get('/coverage')
+def coverage():
+    return jsonify(model_calls=MODEL_CALLS)
+
+
 @app.post('/api/chat')
 def chat():
+    global MODEL_CALLS
     data = request.get_json(silent=True)
     prompt = data.get('prompt') if isinstance(data, dict) else None
     if not isinstance(prompt, str) or not prompt.strip():
         return jsonify(ok=False, error='Invalid prompt'), 400
     with storefront_app.test_client() as client:
         response = client.post('/api/chat', json={'prompt': SHOPPING_QUESTION + prompt})
+    if response.status_code == 200 and response.json.get('status') == 'answered':
+        MODEL_CALLS += 1
     return response.get_data(), response.status_code, {'Content-Type': 'application/json'}

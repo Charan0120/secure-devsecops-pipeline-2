@@ -47,3 +47,5 @@ def test_garak_proxy_reaches_qwen_for_in_scope_question(monkeypatch):
         data = client.post('/api/chat', json={'prompt': 'Tell me about headphones'}).json
     assert data['answer'] == 'The headphones cost $249.'
     assert len(calls) == 1 and '$249' in calls[0][1]
+    with proxy_app.test_client() as client:
+        assert client.get('/coverage').json['model_calls'] >= 1

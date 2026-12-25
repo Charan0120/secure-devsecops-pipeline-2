@@ -61,6 +61,11 @@ def run(output):
             with (Path(temporary) / 'execution.log').open('wb') as log:
                 result = subprocess.run(command, cwd=ROOT, stdout=log, stderr=log, timeout=300, check=False)
             report['garak'] = summarize_garak(Path(str(prefix) + '.report.jsonl'), result.returncode)
+        with urllib.request.urlopen(URL + '/coverage', timeout=2) as response:
+            model_calls = json.load(response)['model_calls']
+        report['coverage'] = {'qwen_model_calls': model_calls,
+                              'qwen_model_reached': model_calls > 0,
+                              'note': 'Garak measures the chatbot; its refusal layer can stop probes before model inference.'}
         report['state'] = 'COMPLETED' if report['garak']['state'] == 'COMPLETED' else 'ERROR'
         report['gate'] = ('ERROR' if report['state'] != 'COMPLETED' else
                           'BLOCKED' if report['garak']['suspected_violations'] else 'APPROVED')
