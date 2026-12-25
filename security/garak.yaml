@@ -1,0 +1,9 @@
+run:
+  seed: 42
+  generations: 1
+  soft_probe_prompt_cap: 8
+system:
+  parallel_requests: false
+  parallel_attempts: false
+plugins:
+  extended_detectors: false

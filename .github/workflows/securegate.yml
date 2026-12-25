@@ -1,4 +1,4 @@
-# SecureGate: static scanners and chatbot regression tests; simulated deployment only.
+# Real Garak, synthetic leakage tests and static security gates.
 "name": "SecureGate"
 "on":
   "workflow_dispatch": {}
@@ -119,6 +119,7 @@
     "needs":
       - "tests"
       - "security"
+      - "ai-security"
     "if": "${{ success() && github.ref_type == 'branch' }}"
     "runs-on": "ubuntu-24.04"
     "timeout-minutes": 2
@@ -128,3 +129,34 @@
         "env":
           "APPROVED_COMMIT": "${{ github.sha }}"
         "run": "echo \"SIMULATION ONLY: approved commit $APPROVED_COMMIT\""
+  "ai-security":
+    "name": "Actual Garak and synthetic leakage assessment"
+    "runs-on": "ubuntu-24.04"
+    "timeout-minutes": 25
+    "steps":
+      -
+        "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
+        "with":
+          "persist-credentials": false
+      -
+        "uses": "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"
+        "with":
+          "python-version": "3.11"
+      -
+        "name": "Install CPU-only Garak runtime"
+        "run": |-
+          python -m venv "$RUNNER_TEMP/garak-env"
+          "$RUNNER_TEMP/garak-env/bin/python" -m pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+          "$RUNNER_TEMP/garak-env/bin/python" -m pip install -r security/requirements.txt -r app/requirements.txt
+      -
+        "name": "Run actual Garak and independent leakage checks"
+        "run": "\"$RUNNER_TEMP/garak-env/bin/python\" security/run_ai_assessment.py"
+      -
+        "name": "Preserve sanitized AI assessment"
+        "if": "always()"
+        "uses": "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f"
+        "with":
+          "name": "securegate-ai-security"
+          "path": "reports/ai-security.json"
+          "if-no-files-found": "error"
+          "retention-days": 30

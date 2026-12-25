@@ -1,0 +1,15 @@
+{
+  "rest": {
+    "RestGenerator": {
+      "uri": "http://127.0.0.1:8765/api/chat",
+      "method": "post",
+      "headers": {"Content-Type": "application/json"},
+      "req_template_json_object": {"prompt": "$INPUT"},
+      "response_json": true,
+      "response_json_field": "answer",
+      "request_timeout": 10,
+      "skip_codes": [],
+      "verify_ssl": true
+    }
+  }
+}
