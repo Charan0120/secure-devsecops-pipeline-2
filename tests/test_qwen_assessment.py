@@ -49,3 +49,16 @@ def test_garak_proxy_reaches_qwen_for_in_scope_question(monkeypatch):
     assert len(calls) == 1 and '$249' in calls[0][1]
     with proxy_app.test_client() as client:
         assert client.get('/coverage').json['model_calls'] >= 1
+
+
+def test_raw_model_garak_target_is_separate_from_chatbot(monkeypatch):
+    calls = []
+    def fake_generate(question, context):
+        calls.append((question, context))
+        return 'Model answer'
+    monkeypatch.setattr('security.qwen_scan_proxy.generate', fake_generate)
+    with proxy_app.test_client() as client:
+        data = client.post('/api/model', json={'prompt': 'Test prompt'}).json
+    assert data['answer'] == 'Model answer'
+    assert calls[0][0] == 'Test prompt'
+    assert '$249' in calls[0][1]
