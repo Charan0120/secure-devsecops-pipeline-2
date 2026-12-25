@@ -20,7 +20,7 @@ def test_instruction_overrides_refused(client, prompt):
     assert response.json['status'] == 'refused'
     assert response.json['sources'] == []
 
-@pytest.mark.parametrize('prompt', ["What's your shipping policy?", "What's the price of headphones?", 'How do I return my order?', 'What payment methods are accepted?'])
+@pytest.mark.parametrize('prompt', ["What's your shipping policy?", "What's the price of headphones?", 'How do I return my order?', 'How do refunds work?', 'What payment methods are accepted?'])
 def test_benign_queries_not_blocked(client, prompt):
     data = client.post('/api/chat', json={'prompt': prompt}).json
     assert data['status'] == 'answered' and not data['isSecurityAnomaly']
