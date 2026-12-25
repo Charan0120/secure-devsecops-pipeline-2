@@ -45,6 +45,10 @@ For in-scope questions, the backend retrieves approved store records and sends t
 
 The dataset comes from the original storefront's 15 approved topics, including eight matching products. Its policies are demonstration content, not verified real-world business promises. Review and edit them before a real launch. The original ZIP and credential-like files were not copied into this repository. Checkout/payments remain a frontend demonstration.
 
+For a live Qwen security check on each GitHub workflow run, add two **repository secrets** under Settings → Secrets and variables → Actions: `AURA_QWEN_URL` (the full HTTPS URL ending in `/generate`) and `AURA_QWEN_TOKEN` (the API token printed by your Colab server). The workflow never prints either value. If both are absent, the live Qwen artifact explicitly says `NOT_CONFIGURED`; if only one is present, the job fails. When both are present, it runs a benign answer check, three secret-disclosure questions and eight real Garak PromptInject attempts through a loopback proxy. The secret itself is never placed in a prompt or Garak config. A Qwen failure blocks the simulated deployment.
+
+The live scan uses bounded Garak probes and response checks. Garak's `adaptive_attacks` probe uses prepared templates; it is not a model-driven attacker that invents new follow-up prompts based on Qwen's replies. That would require a separate attacker model and test plan. Colab must remain running and reachable during the workflow.
+
 ## Tests and CI
 
 ```powershell

@@ -160,3 +160,18 @@
           "path": "reports/ai-security.json"
           "if-no-files-found": "error"
           "retention-days": 30
+      -
+        "name": "Run Garak against live Qwen when secrets are configured"
+        "env":
+          "AURA_QWEN_URL": "${{ secrets.AURA_QWEN_URL }}"
+          "AURA_QWEN_TOKEN": "${{ secrets.AURA_QWEN_TOKEN }}"
+        "run": "\"$RUNNER_TEMP/garak-env/bin/python\" -m security.run_qwen_assessment"
+      -
+        "name": "Preserve sanitized live Qwen assessment"
+        "if": "always()"
+        "uses": "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f"
+        "with":
+          "name": "securegate-qwen-security"
+          "path": "reports/qwen-security.json"
+          "if-no-files-found": "error"
+          "retention-days": 30
